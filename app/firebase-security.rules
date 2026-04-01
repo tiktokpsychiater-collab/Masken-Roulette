@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function hasSafeBody() {
+      return request.resource.data.keys().hasOnly([
+        'senderId', 'roomId', 'cipherTextB64', 'ivB64', 'aadB64', 'createdAt'
+      ]);
+    }
+
+    match /profiles/{uid} {
+      allow read: if true;
+      allow write: if isOwner(uid);
+    }
+
+    match /dm_threads/{threadId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+
+    match /dm_messages/{messageId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && hasSafeBody();
+      allow update, delete: if false;
+    }
+
+    match /live_sessions/{sessionId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+  }
+}

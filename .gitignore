@@ -1,0 +1,30 @@
+## Build outputs
+/app/build/
+/build/
+*.apk
+*.aab
+# Landing APK is deployed via Firebase Hosting but must stay out of git history (>100MB)
+/docs/landing/*.apk
+
+## Gradle
+/.gradle/
+local.properties
+gradle-app.setting
+
+## Keystore (NEVER commit)
+*.jks
+*.keystore
+
+## IDE
+/.idea/
+*.iml
+
+## Kotlin
+/.kotlin/
+
+## Node
+/node_modules/
+
+## OS
+.DS_Store
+Thumbs.db
